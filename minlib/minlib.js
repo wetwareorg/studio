@@ -85,7 +85,9 @@ class BioRange extends Base {
     band(lo, hi, 'top:0;bottom:0;background:var(--mute);opacity:.5');
     band(blo, bhi, 'top:3px;bottom:3px;border:2px dashed var(--acc)');
     if (v !== null) { const d = el('div'); d.style.cssText = `position:absolute;top:-3px;bottom:-3px;width:3px;left:${pct(v)};background:var(--fg)`; bar.append(d); }
-    const out = v === null ? 'no value' : (lo !== null && hi !== null && (v < lo || v > hi)) ? 'outside reference' : (blo !== null && bhi !== null && (v < blo || v > bhi)) ? 'outside own baseline' : 'within range';
+    const outside = (a, b) => (a !== null && v < a) || (b !== null && v > b);
+    const bounded = [lo, hi, blo, bhi].some((x) => x !== null);
+    const out = v === null ? 'no value' : !bounded ? 'no range given' : outside(lo, hi) ? 'outside reference' : outside(blo, bhi) ? 'outside own baseline' : 'within range';
     bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', `${this.a('name')} ${v ?? ''} ${this.a('unit')}: ${out}; reference ${lo ?? '?'}–${hi ?? '?'}, baseline ${blo ?? '?'}–${bhi ?? '?'}`);
     this.append(el('div', 'flex gap-2 sm', `${this.a('name')} · ${out}`), bar, el('div', 'sm mute', `▮ reference ${lo ?? '?'}–${hi ?? '?'} · ┆ own baseline (dashed) ${blo ?? '?'}–${bhi ?? '?'} ${this.a('unit')}`));
