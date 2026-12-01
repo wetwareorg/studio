@@ -18,6 +18,6 @@ cp -r hermes-discord/skills/embedded-languages "$HERMES_HOME/skills/"
 ## Check
 
 ```sh
-python3 hermes-discord/skills/embedded-languages/test_grammar.py   # 14 real messages tokenise as the skill says
+python3 hermes-discord/skills/embedded-languages/test_grammar.py   # real messages and edge cases tokenise as the skill says
 python3 minlib/check.py                                            # MinSet coverage, no outside loads, text-only DOM, headless render
 ```

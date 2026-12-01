@@ -1,4 +1,4 @@
-"""python3 test_grammar.py: real messages from the team's Linear (WET project), plus two edge cases (a RETURN with a --flag and a fenced RETURN; P13/H1 that are not operators)."""
+"""python3 test_grammar.py: real messages from the team's Linear (WET project), plus edge cases (a RETURN with a --flag, RETURN inside fences, links and notes, nested fences; P13/H1 that are not operators)."""
 from grammar import balanced, deliverable, tokens
 
 CASES = [
@@ -20,6 +20,8 @@ CASES = [
      {"task": ["## \\[research\\]bio-interface-minlib"], "op": ["USING"]}, None),
     ("USE X ( NAVIGATE social network \\~ target );", {"op": ["USE", "NAVIGATE"], "end": [";"]}, None),
     ("RETURN Page.Summary --short;\n```\nRETURN not-this\n```", {"flag": ["--short"]}, "Page.Summary --short"),
+    ("THEORY [RETURN policy](<https://e.x/a;b>) RETURN [page](<https://e.x/a;b>) -- RETURN not-this", {"op": ["THEORY"]}, "[page](<https://e.x/a;b>)"),
+    ("RETURN Answer\n````\n```\nRETURN example\n```\n````", {"fence": 1}, "Answer"),
     ("ANCHOR P13 ( H1 ) { WET-94 }", {"op": ["ANCHOR"]}, None),
     ("```\n<principles>\n- minimum engineering idiot index\n</principles>\n```", {"fence": 1}, None),
 ]

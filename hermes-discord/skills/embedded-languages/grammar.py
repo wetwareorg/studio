@@ -7,7 +7,7 @@ import re
 import sys
 
 TOKENS = [
-    ("fence", r"```[\w+-]*\n.*?```"),
+    ("fence", r"(?P<ticks>`{3,})[\w+-]*\n.*?(?P=ticks)"),
     ("task", r"^#{1,3} \\?\[[\w-]+\\?\][\w./+-]+"),
     ("amend", r"^\\?\*(?=\S)"),
     ("check", r"^\s*- \[[ x]\]"),
@@ -29,6 +29,8 @@ TOKENS = [
     ("close", r"[})]"),
     ("end", r";"),
 ]
+FENCE = re.compile(r"(`{3,})[\w+-]*\n.*?\1", re.S)
+REF = re.compile(r"\[[^\]\n]+\]\(<?[^)\s>]+>?\)")
 PATTERN = re.compile("|".join(f"(?P<{k}>{p})" for k, p in TOKENS), re.S | re.M)
 # Capitalised words that are acronyms in the team's messages, not operators.
 NOT_OPS = {"A", "I", "AI", "API", "PR", "URL", "JSON", "README", "DNA", "RNA", "UX", "MIT", "BSL", "HITL", "A2A", "A2H"}
@@ -47,7 +49,7 @@ def tokens(text):
 
 def balanced(text):
     """True if every { and ( outside fences and refs is closed in order."""
-    text = re.sub(r"```.*?```|\[[^\]\n]+\]\([^)]*\)", "", text, flags=re.S)
+    text = REF.sub("", FENCE.sub("", text))
     stack = []
     for ch in text:
         if ch in "{(":
@@ -58,11 +60,26 @@ def balanced(text):
     return not stack
 
 
+def _mask(text):
+    """Same-length copy with fences, links and the body of '-- ' notes blanked, so their contents are never operators."""
+    out = list(text)
+    spans = [m.span() for m in FENCE.finditer(text)] + [m.span() for m in REF.finditer(text)]
+    spans += [(m.start() + 3, m.end()) for m in re.finditer(r"(?<=\s)-- [^\n]+", text)]
+    for a, b in spans:
+        out[a:b] = "x" * (b - a)
+    return "".join(out)
+
+
 def deliverable(text):
-    """The text after the last RETURN, outside fences, up to ';', '-- ' or end of line, else None."""
-    text = re.sub(r"```.*?```", "", text, flags=re.S)
-    found = re.findall(r"\bRETURN\s+([^;\n]+?)\s*(?:;|\\?--\s|$)", text, re.M)
-    return found[-1] if found else None
+    """The text after the last RETURN outside fences, links and notes, up to ';', '-- ' or end of line, else None."""
+    masked = _mask(text)
+    starts = list(re.finditer(r"\bRETURN\s+", masked))
+    if not starts:
+        return None
+    a = starts[-1].end()
+    end = re.compile(r";|\\?--\s|\n").search(masked, a)
+    found = text[a:end.start() if end else len(text)].strip()
+    return found or None
 
 
 if __name__ == "__main__":
