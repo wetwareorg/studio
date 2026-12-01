@@ -11,7 +11,7 @@ TOKENS = [
     ("task", r"^#{1,3} \\?\[[\w-]+\\?\][\w./+-]+"),
     ("amend", r"^\\?\*(?=\S)"),
     ("check", r"^\s*- \[[ x]\]"),
-    ("ref", r"\[[^\]\n]+\]\(<?[^)\s>]+>?\)"),
+    ("ref", r"\[[^\]\n]+\]\((?:<[^>\n]+>|[^)\s]+)\)"),
     ("setting", r"\\?\[[\w.-]+=[^\]\n]+\\?\]"),
     ("rtype", r"<[\w-]+/>"),
     ("section", r"</?[\w-]+>"),
@@ -30,7 +30,7 @@ TOKENS = [
     ("end", r";"),
 ]
 FENCE = re.compile(r"(`{3,})[\w+-]*\n.*?\1", re.S)
-REF = re.compile(r"\[[^\]\n]+\]\(<?[^)\s>]+>?\)")
+REF = re.compile(r"\[[^\]\n]+\]\((?:<[^>\n]+>|[^)\s]+)\)")
 PATTERN = re.compile("|".join(f"(?P<{k}>{p})" for k, p in TOKENS), re.S | re.M)
 # Capitalised words that are acronyms in the team's messages, not operators.
 NOT_OPS = {"A", "I", "AI", "API", "PR", "URL", "JSON", "README", "DNA", "RNA", "UX", "MIT", "BSL", "HITL", "A2A", "A2H"}

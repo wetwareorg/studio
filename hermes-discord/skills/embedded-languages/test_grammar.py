@@ -5,6 +5,8 @@ CASES = [
     ("PING ( ENSURE Alive ) { Discord Hermes Agent }", {"op": ["PING", "ENSURE"]}, None),
     ("PERMIT, CONNECT { Discord.HermesBot :: [Github.issues](<https://docs.github.com/en/issues>) } IN wetwareorg @devin",
      {"op": ["PERMIT", "CONNECT", "IN"], "bind": ["::"], "agent": ["@devin"], "ref": ["[Github.issues](<https://docs.github.com/en/issues>)"]}, None),
+    ("ROLE [Artist](<https://civilization.fandom.com/wiki/Great_Artist_(Civ6)>) MODEL 'claude\\[latest\\]'\n\nARTEFACT Canvas",
+     {"op": ["ROLE", "MODEL", "ARTEFACT"], "ref": ["[Artist](<https://civilization.fandom.com/wiki/Great_Artist_(Civ6)>)"]}, None),
     ("Yes { SETUP Routine }", {"op": ["SETUP"]}, None),
     ("\\*ALLOW sleeping BUT change Discord.status_icon 🌙", {"amend": ["\\*"], "op": ["ALLOW", "BUT"]}, None),
     ("PLAN { ? USE CloudFlare Workers ? Not Apps }", {"op": ["PLAN"], "question": ["? USE CloudFlare Workers ?"]}, None),
