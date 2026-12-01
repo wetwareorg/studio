@@ -14,12 +14,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MINSET = ["record", "timeline", "panel", "range", "forecast", "scale", "disclose", "consent"]
 fails = []
-js = (HERE / "minlib.js").read_text()
+js = (HERE / "minlib.js").read_text(encoding="utf-8")
 for name in MINSET:
     if f"'bio-{name}':" not in js:
         fails.append(f"bio-{name} not defined")
 for f in ["minlib.js", "minlib.css", "demo.html"]:
-    text = (HERE / f).read_text()
+    text = (HERE / f).read_text(encoding="utf-8")
     for url in re.findall(r"""(?:src|href|url\(|import\s*\(?|from)\s*=?\s*["']?(https?:)?//[^\s"')]+""", text):
         fails.append(f"{f}: external load")
     if re.search(r"https?://", re.sub(r"<!--.*?-->|(?<!:)//[^\n]*|/\*.*?\*/", "", text, flags=re.S)):
