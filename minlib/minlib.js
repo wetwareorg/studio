@@ -37,7 +37,8 @@ class BioRecord extends Base {
 // timeline: records from several sources on one time axis, in time order, never merged into a summary.
 class BioTimeline extends Base {
   render() {
-    const rows = (this._json || []).slice().sort((x, y) => String(x.time).localeCompare(String(y.time)));
+    const at = (r) => { const t = Date.parse(r.time); return isNaN(t) ? null : t; };
+    const rows = (this._json || []).slice().sort((x, y) => { const a = at(x), b = at(y); return a !== null && b !== null ? a - b : String(x.time).localeCompare(String(y.time)); });
     const list = el('ol', 'flex col gap-1');
     list.style.cssText = 'list-style:none;margin:0;padding:0';
     list.setAttribute('aria-label', this.a('label', 'timeline'));
