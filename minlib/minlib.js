@@ -1,11 +1,22 @@
 // minlib: eight custom elements, one per MinSet element in wetwareorg/research bio-interface-minlib.
 // Data comes from attributes or a child <script type="application/json">. Text is set with textContent only.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
-const data = (host) => { const s = host.querySelector('script[type="application/json"]'); return s ? JSON.parse(s.textContent) : null; };
+const data = (host) => {
+  const s = host.querySelector('script[type="application/json"]');
+  if (!s) return null;
+  try { return JSON.parse(s.textContent); } catch { host._bad = true; return null; }
+};
 const num = (v) => (v === null || v === '' || isNaN(+v) ? null : +v);
 
 class Base extends HTMLElement {
-  connectedCallback() { if (!this._done) { this._done = true; this._json = data(this); this.textContent = ''; this.render(); } }
+  connectedCallback() {
+    if (this._done) return;
+    this._done = true;
+    this._json = data(this);
+    this.textContent = '';
+    if (this._bad) { this.setAttribute('role', 'alert'); this.append(el('div', 'sm bad', `${this.localName}: data is not valid JSON`)); return; }
+    this.render();
+  }
   a(name, dflt = '') { return this.getAttribute(name) ?? dflt; }
 }
 
@@ -61,19 +72,23 @@ class BioPanel extends Base {
 // range: one value against the population reference and the person's own baseline.
 class BioRange extends Base {
   render() {
-    const [v, lo, hi, blo, bhi] = ['value', 'ref-low', 'ref-high', 'base-low', 'base-high'].map((k) => num(this.a(k)));
-    const min = Math.min(...[v, lo, blo].filter((x) => x !== null)), max = Math.max(...[v, hi, bhi].filter((x) => x !== null));
+    const pair = (a, b) => (a !== null && b !== null && a > b ? [b, a] : [a, b]);
+    const v = num(this.a('value'));
+    const [lo, hi] = pair(num(this.a('ref-low')), num(this.a('ref-high')));
+    const [blo, bhi] = pair(num(this.a('base-low')), num(this.a('base-high')));
+    const known = [v, lo, hi, blo, bhi].filter((x) => x !== null);
+    const min = known.length ? Math.min(...known) : 0, max = known.length ? Math.max(...known) : 1;
     const pct = (x) => `${((x - min) / (max - min || 1)) * 92 + 4}%`;
     const bar = el('div', 'rounded');
     bar.style.cssText = 'position:relative;height:14px;background:var(--line)';
-    const band = (a, b, color) => { if (a === null || b === null) return; const d = el('div'); d.style.cssText = `position:absolute;top:0;bottom:0;left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});background:${color};opacity:.5`; bar.append(d); };
-    band(lo, hi, 'var(--mute)');
-    band(blo, bhi, 'var(--acc)');
+    const band = (a, b, style) => { if (a === null || b === null) return; const d = el('div'); d.style.cssText = `position:absolute;left:${pct(a)};width:calc(${pct(b)} - ${pct(a)});${style}`; bar.append(d); };
+    band(lo, hi, 'top:0;bottom:0;background:var(--mute);opacity:.5');
+    band(blo, bhi, 'top:3px;bottom:3px;border:2px dashed var(--acc)');
     if (v !== null) { const d = el('div'); d.style.cssText = `position:absolute;top:-3px;bottom:-3px;width:3px;left:${pct(v)};background:var(--fg)`; bar.append(d); }
     const out = v === null ? 'no value' : (lo !== null && hi !== null && (v < lo || v > hi)) ? 'outside reference' : (blo !== null && bhi !== null && (v < blo || v > bhi)) ? 'outside own baseline' : 'within range';
     bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', `${this.a('name')} ${v ?? ''} ${this.a('unit')}: ${out}; reference ${lo ?? '?'}–${hi ?? '?'}, baseline ${blo ?? '?'}–${bhi ?? '?'}`);
-    this.append(el('div', 'flex gap-2 sm', `${this.a('name')} · ${out}`), bar, el('div', 'sm mute', `reference ${lo ?? '?'}–${hi ?? '?'} · own baseline ${blo ?? '?'}–${bhi ?? '?'} ${this.a('unit')}`));
+    this.append(el('div', 'flex gap-2 sm', `${this.a('name')} · ${out}`), bar, el('div', 'sm mute', `▮ reference ${lo ?? '?'}–${hi ?? '?'} · ┆ own baseline (dashed) ${blo ?? '?'}–${bhi ?? '?'} ${this.a('unit')}`));
   }
 }
 
@@ -94,17 +109,18 @@ class BioForecast extends Base {
 // scale: where the view sits from molecule to body; one level is current.
 class BioScale extends Base {
   render() {
-    const levels = (this.a('levels', 'molecule,cell,tissue,organ,body')).split(',');
-    const cur = this.a('current', levels[0]);
+    const levels = this.a('levels', 'molecule,cell,tissue,organ,body').split(',').map((l) => l.trim()).filter(Boolean);
     const nav = el('nav', 'flex gap-1 wrap sm');
     nav.setAttribute('aria-label', 'scale');
+    const select = (cur) => { for (const b of nav.children) { const on = b.textContent === cur; b.classList.toggle('bold', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); } };
     for (const l of levels) {
       const b = el('button', 'border rounded p-2 sm', l);
+      b.type = 'button';
       b.style.cssText = 'background:none;color:inherit;cursor:pointer';
-      if (l === cur) { b.setAttribute('aria-current', 'true'); b.classList.add('bold'); }
-      b.addEventListener('click', () => this.dispatchEvent(new CustomEvent('scale', { detail: l, bubbles: true })));
+      b.addEventListener('click', () => { select(l); this.setAttribute('current', l); this.dispatchEvent(new CustomEvent('scale', { detail: l, bubbles: true })); });
       nav.append(b);
     }
+    select(this.a('current', levels[0]));
     this.append(nav);
   }
 }

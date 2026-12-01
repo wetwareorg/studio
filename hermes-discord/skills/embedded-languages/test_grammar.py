@@ -1,4 +1,4 @@
-"""python3 test_grammar.py: every example is a real message from the team's Linear (WET project)."""
+"""python3 test_grammar.py: real messages from the team's Linear (WET project), plus two edge cases (a RETURN with a --flag and a fenced RETURN; P13/H1 that are not operators)."""
 from grammar import balanced, deliverable, tokens
 
 CASES = [
@@ -19,12 +19,22 @@ CASES = [
     ("## \\[research\\]bio-interface-minlib\n\nUSING [Seed: startup](<https://x.com/torchhealth?s=11>) {\n\n}",
      {"task": ["## \\[research\\]bio-interface-minlib"], "op": ["USING"]}, None),
     ("USE X ( NAVIGATE social network \\~ target );", {"op": ["USE", "NAVIGATE"], "end": [";"]}, None),
+    ("RETURN Page.Summary --short;\n```\nRETURN not-this\n```", {"flag": ["--short"]}, "Page.Summary --short"),
+    ("ANCHOR P13 ( H1 ) { WET-94 }", {"op": ["ANCHOR"]}, None),
     ("```\n<principles>\n- minimum engineering idiot index\n</principles>\n```", {"fence": 1}, None),
 ]
 
 
+NOT_OP = {"ANCHOR P13 ( H1 ) { WET-94 }": ["P13", "H1", "WET-94"]}
+
+
 def main():
     fails = 0
+    for text, bad in NOT_OP.items():
+        ops = [v for k, v in tokens(text) if k == "op"]
+        if any(b in ops for b in bad):
+            fails += 1
+            print(f"FAIL op over-match: {ops}")
     for text, want, ret in CASES:
         got = tokens(text)
         for kind, values in want.items():

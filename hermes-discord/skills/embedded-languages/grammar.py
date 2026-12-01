@@ -24,7 +24,7 @@ TOKENS = [
     ("bind", r"::"),
     ("flow", r"<-|->|(?<=\s)~(?=\s)"),
     ("question", r"\?[^?\n]+\?"),
-    ("op", r"(?<![\w./\-\[])(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)(?![\w./\]-])"),
+    ("op", r"(?<![\w./\-\[])(?:[A-Z]{2,}(?:-[A-Z]+)*)(?![\w./\]-])"),
     ("open", r"[{(]"),
     ("close", r"[})]"),
     ("end", r";"),
@@ -59,8 +59,9 @@ def balanced(text):
 
 
 def deliverable(text):
-    """The text after the last RETURN, up to ';', '--' or end of line, else None."""
-    found = re.findall(r"\bRETURN\s+([^;\n]+?)\s*(?:;|--|$)", text, re.M)
+    """The text after the last RETURN, outside fences, up to ';', '-- ' or end of line, else None."""
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    found = re.findall(r"\bRETURN\s+([^;\n]+?)\s*(?:;|\\?--\s|$)", text, re.M)
     return found[-1] if found else None
 
 

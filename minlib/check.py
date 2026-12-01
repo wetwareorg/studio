@@ -3,7 +3,7 @@
 1. Every MinSet element named in wetwareorg/research bio-interface-minlib (MINSET below) is defined in minlib.js.
 2. No file loads anything from another origin (Discord Activities and sandboxed iframes block it).
 3. Data never reaches innerHTML/outerHTML/insertAdjacentHTML/document.write (text only).
-4. The demo renders every element with content in headless Chrome.
+4. The demo renders every element with content in headless Chrome. Without Chrome the check fails unless --allow-skip-render is passed.
 """
 import re
 import shutil
@@ -22,7 +22,7 @@ for f in ["minlib.js", "minlib.css", "demo.html"]:
     text = (HERE / f).read_text()
     for url in re.findall(r"""(?:src|href|url\(|import\s*\(?|from)\s*=?\s*["']?(https?:)?//[^\s"')]+""", text):
         fails.append(f"{f}: external load")
-    if re.search(r"https?://", re.sub(r"<!--.*?-->|//[^\n]*|/\*.*?\*/", "", text, flags=re.S)):
+    if re.search(r"https?://", re.sub(r"<!--.*?-->|(?<!:)//[^\n]*|/\*.*?\*/", "", text, flags=re.S)):
         fails.append(f"{f}: absolute URL")
 if re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js):
     fails.append("minlib.js writes HTML")
@@ -37,7 +37,9 @@ if chrome:
     for want in ["unsourced", "outside own baseline", "no data", "model output", "Research and education only"]:
         if want not in dom:
             fails.append(f"demo missing {want!r}")
+elif "--allow-skip-render" in sys.argv:
+    print("skip: no Chrome for the render check (--allow-skip-render)")
 else:
-    print("skip: no Chrome for the render check")
+    fails.append("no Chrome: render check not run (pass --allow-skip-render to skip)")
 print("\n".join(fails) or f"ok: {len(MINSET)} elements")
 sys.exit(1 if fails else 0)
