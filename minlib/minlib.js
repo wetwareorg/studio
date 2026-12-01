@@ -11,6 +11,8 @@ const num = (v) => (v === null || v === '' || isNaN(+v) ? null : +v);
 class Base extends HTMLElement {
   connectedCallback() {
     if (this._done) return;
+    // Loaded before the markup (a plain <script> in <head>): wait until the JSON children are parsed.
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => this.connectedCallback(), { once: true }); return; }
     this._done = true;
     this._json = data(this);
     this.textContent = '';
