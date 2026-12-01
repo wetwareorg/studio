@@ -1,0 +1,13 @@
+# Merge into the Hermes Cloud agent's config.yaml (dashboard /api/config/raw).
+# Only keys documented in hermes-agent website/docs/user-guide/messaging/discord.md.
+display:
+  tool_progress: new          # one progress line per turn, not every tool call (SOUL: send only what changes the next action)
+  platforms:
+    discord:
+      reasoning_style: subtext  # reasoning in Discord's small grey -# text, below the answer
+discord:
+  reactions: true             # 👀 / ✅ / ❌ status without extra messages
+  reply_to_mode: first        # one reply reference per answer
+  allow_mentions:
+    everyone: false
+    roles: false
