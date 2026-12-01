@@ -1,0 +1,13 @@
+/* minlib: the minimal utility set for bio-* views in an <iframe> or Discord Activity. No external fonts or URLs. */
+:root{--bg:#1e1f22;--fg:#dbdee1;--mute:#949ba4;--line:#3f4147;--ok:#23a55a;--warn:#f0b232;--bad:#f23f43;--acc:#5865f2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.flex{display:flex}.grid{display:grid}.col{flex-direction:column}.wrap{flex-wrap:wrap}.center{align-items:center}
+.gap-1{gap:4px}.gap-2{gap:8px}.gap-4{gap:16px}.p-2{padding:8px}.p-4{padding:16px}.mt-2{margin-top:8px}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grow{flex:1}
+.rounded{border-radius:8px}.border{border:1px solid var(--line)}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace}.sm{font-size:12px}.lg{font-size:18px}.bold{font-weight:600}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:480px){.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>minlib demo: a synthetic person</title>
+<link rel="stylesheet" href="minlib.css">
+<script type="module" src="minlib.js"></script>
+</head>
+<body class="p-4 flex col gap-4">
+<h1 class="lg">Synthetic person #0 (not a real patient)</h1>
+<bio-scale levels="molecule,cell,tissue,organ,body" current="body"></bio-scale>
+<div class="flex gap-4 wrap">
+  <bio-record name="hs-CRP" value="1.8" unit="mg/L" time="2026-11-02" source="lab:synthetic" rev="r3"></bio-record>
+  <bio-record name="resting HR" value="61" unit="bpm" time="2026-11-30" source="wearable:synthetic"></bio-record>
+  <bio-record name="vitamin D" value="48" unit="nmol/L" time="2026-10-12"></bio-record>
+</div>
+<bio-range name="hs-CRP" value="1.8" unit="mg/L" ref-low="0" ref-high="3" base-low="0.4" base-high="1.2"></bio-range>
+<bio-timeline label="hs-CRP and resting HR"><script type="application/json">
+[{"time":"2026-11-02","name":"hs-CRP","value":1.8,"unit":"mg/L","source":"lab:synthetic"},
+ {"time":"2026-05-14","name":"hs-CRP","value":0.9,"unit":"mg/L","source":"lab:synthetic"},
+ {"time":"2026-11-30","name":"resting HR","value":61,"unit":"bpm","source":"wearable:synthetic"}]
+</script></bio-timeline>
+<bio-panel label="Hallmarks of aging (López-Otín et al. 2013)"><script type="application/json">
+[{"name":"genomic instability"},{"name":"telomere attrition"},{"name":"epigenetic alterations"},
+ {"name":"loss of proteostasis"},{"name":"deregulated nutrient sensing","state":"watch","marker":"HbA1c"},{"name":"mitochondrial dysfunction"},
+ {"name":"cellular senescence"},{"name":"stem cell exhaustion"},{"name":"altered intercellular communication","state":"watch","marker":"hs-CRP"}]
+</script></bio-panel>
+<bio-forecast name="hs-CRP" value="1.4" unit="mg/L" low="0.7" high="2.6" horizon="6 months" intervention="sleep ≥ 7 h" model="toy-linear" rev="v0"></bio-forecast>
+<bio-consent><script type="application/json">[{"who":"GP (synthetic)","what":"labs","until":"2027-01-01"}]</script></bio-consent>
+<bio-disclose unchecked="forecast calibration; mobile Discord rendering"></bio-disclose>
+</body>
+</html>
