@@ -28,7 +28,7 @@ if re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js):
     fails.append("minlib.js writes HTML")
 chrome = shutil.which("google-chrome") or shutil.which("chromium")
 if chrome:
-    dom = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--allow-file-access-from-files", "--virtual-time-budget=3000",
+    dom = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--virtual-time-budget=3000",
                           "--dump-dom", (HERE / "demo.html").as_uri()], capture_output=True, text=True, timeout=60).stdout
     for name in MINSET:
         m = re.search(rf"<bio-{name}[^>]*>(.*?)</bio-{name}>", dom, re.S)
